@@ -1,0 +1,9 @@
+---
+import Site from '../../layouts/Site.astro';
+import { getEntry, render } from 'astro:content';
+const { Content } = await render(await getEntry('pages', 'about_zh')!);
+---
+<Site title="关于" description="关于 Chaoran Liu 和 Applied AI Notes。" lang="zh-Hans" article>
+  <header class="page-heading"><h1>关于</h1><p><a href="/about/" lang="en">English</a></p></header>
+  <div class="prose"><Content /></div>
+</Site>

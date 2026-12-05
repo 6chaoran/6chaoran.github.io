@@ -1,0 +1,47 @@
+---
+import Site from '../layouts/Site.astro';
+import { readFrontmatter } from '../lib/posts';
+import source from '../../_pages/projects.md?raw';
+
+interface Project {
+  id: string;
+  updated: string;
+  title: string;
+  summary: string;
+  status: string;
+  image_path: string;
+  video_path?: string;
+  project_url: string;
+  case_url?: string;
+  source_url?: string;
+  alt: string;
+}
+const { data } = readFrontmatter<{ projects: Project[] }>(source);
+const projects = data.projects.sort((a, b) => b.updated.localeCompare(a.updated));
+---
+<Site title="Projects" description="Selected prototypes, open-source tools, and working applications.">
+  <header class="page-heading">
+    <h1>Projects</h1>
+    <p>Selected prototypes, open-source tools, and working applications.</p>
+  </header>
+  <div class="project-list">
+    {projects.map(project => (
+      <article class="project" id={project.id}>
+        <h2><a href={project.project_url}>{project.title}</a></h2>
+        <p class="meta">{project.status}</p>
+        <p>{project.summary}</p>
+        <div class="project-links">
+          <a href={project.project_url}>Open project</a>
+          {project.case_url && <a href={project.case_url}>Read write-up</a>}
+          {project.source_url && <a href={project.source_url}>Source code</a>}
+        </div>
+        {project.video_path ? (
+          <video class="project-media" controls playsinline preload="none" poster={'/' + project.image_path} aria-label={project.alt}>
+            <source src={'/' + project.video_path} type="video/mp4" />
+            <a href={'/' + project.video_path}>Open video</a>
+          </video>
+        ) : <img class="project-media" src={'/' + project.image_path} alt={project.alt} loading="lazy" />}
+      </article>
+    ))}
+  </div>
+</Site>

@@ -378,15 +378,15 @@ methods: {
 If the API call was tested okay, we should plan how to display the result on UI. Copy the following `<v-container>` chunk inside `<v-main>`, but outside `<v-navigation-drawer>` to display the payload, model prediction score.
 
 * `<v-container>`: creates a `<div>` but with pre-defined spacings.
-* {% raw  %}`{{ }}`{% endraw %}: is the placeholder to display string in UI.
+* `{{ }}`: is the placeholder to display string in UI.
 * `v-if`: conditional display. The `<h1>` content will only be shown when score is not null.
 
 ```html
 <v-container id="main">
     <h1>Payload</h1>
-    {% raw  %}{{ payload }}{% endraw %}
+    {{ payload }}
     <h1 v-if="score">Model Score</h1>
-    {% raw  %}{{ score }}{% endraw %}
+    {{ score }}
 </v-container>
 ```
 The resulting web app should look like the screenshot below.

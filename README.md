@@ -1,34 +1,20 @@
 # Chaoran's Applied AI Notes
 
-Jekyll source for <https://www.ichaoran.com>.
+Astro source for <https://www.ichaoran.com>.
 
-## Toolchain
+## Development
 
-- Ruby 4.0.6 (pinned in `.ruby-version` and `.tool-versions`)
-- Bundler 4.0.16 (pinned in `Gemfile.lock`)
-- GitHub Pages 223 / Jekyll 3.9.0
+Use Node.js 24 and npm.
 
-Ruby 4.0.6 is the supported local-development and CI runtime for this site.
-
-## Test the site locally
-
-```
-# install dependencies
-bundle install
-
-# run a local development server
-bundle exec jekyll serve
-
-# run the production build and publishing/quality checks
-JEKYLL_ENV=production bundle exec jekyll build
-ruby tools/check_site.rb
-
-# index using algolia
-bundle exec jekyll algolia
+```sh
+npm ci
+npm run dev
+npm run build
+npm run check:site
 ```
 
-Algolia indexing requires a local credential. Never commit an admin/write API key. The search-only key in `_config.yml` is browser-visible by design and should remain restricted to search operations.
+Write articles in `_posts/`. The publishing guide describes front matter, featured articles, and the archive. Existing interactive HTML posts and their models live in `_posts/` and `public/assets/`. Astro publishes the latter at `/assets/`.
 
-See [the Phase 0 baseline](docs/BASELINE.md) for the URL contract, analytics checklist, toolchain inventory, and visual-regression routes.
+GitHub Actions checks the static build on pull requests and deploys successful builds from `main` to GitHub Pages. `tools/post-permalinks.json` records the published article URLs and heading anchors from before the migration. The site check verifies those URLs and anchors, internal references, page metadata, and search coverage.
 
-For new articles, copy one of the four files in `_templates/` and follow [the publishing guide](docs/publishing-guide.md). The guide covers required front matter, reusable figures and callouts, code captions, social cards, recommendations, and the pre-publication checklist.
+The search page uses the existing Algolia search-only configuration and a local index generated from every post. The local index covers new posts as soon as the site is built.

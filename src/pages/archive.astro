@@ -1,0 +1,27 @@
+---
+import Site from '../layouts/Site.astro';
+import { getPosts } from '../lib/posts';
+import type { Post } from '../lib/posts';
+const years = new Map<string, Post[]>();
+for (const post of await getPosts()) {
+  if (!post.archived) continue;
+  const year = post.day.slice(0, 4);
+  const entries = years.get(year) ?? [];
+  entries.push(post);
+  years.set(year, entries);
+}
+---
+<Site title="Archive" description="Earlier writing on data science, visualization, and software projects.">
+  <header class="page-heading">
+    <h1>Archive</h1>
+    <p>Earlier notes on data science, visualization, and software.</p>
+  </header>
+  {[...years].map(([year, posts]) => (
+    <section class="archive-year" aria-labelledby={'year-' + year}>
+      <h2 id={'year-' + year}>{year}</h2>
+      <ul class="archive-list">
+        {posts.map(post => <li><a href={post.url}>{post.title}</a><time class="meta" datetime={post.day}>{post.dateLabel}</time></li>)}
+      </ul>
+    </section>
+  ))}
+</Site>

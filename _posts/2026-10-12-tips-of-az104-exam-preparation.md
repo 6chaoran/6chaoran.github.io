@@ -27,11 +27,10 @@ As a data scientist, my instinct was to use AI to accelerate the learning proces
 
 The loop was simple: **attempt → diagnose → record → prioritize → retest**.
 
-{% include article-figure.html
-  src="/assets/images/posts/az104-learning-loop.svg"
-  alt="Attempt a question, diagnose the misconception with AI, record a learning note, prioritize it for review, and retest before revealing the note. Repeat the loop."
-  caption="Keep the lesson beside the question, then bring it back into focused practice."
-  kind="diagram" %}
+<figure>
+  <img src="/assets/images/posts/az104-learning-loop.svg" alt="Attempt a question, diagnose the misconception with AI, record a learning note, prioritize it for review, and retest before revealing the note. Repeat the loop." loading="lazy">
+  <figcaption>Keep the lesson beside the question, then bring it back into focused practice.</figcaption>
+</figure>
 
 
 ### 1. Turn questions into structured learning material
@@ -91,11 +90,10 @@ It let me:
 - filter by exam skill, sub-skill, or `must-review`, and exclude `skip-review` questions;
 - keep review marks across sessions and sync them across devices when signed in.
 
-{% include article-figure.html
-  src="/assets/images/posts/az104-mock-test-site.jpg"
-  alt="AZ-104 mock-test screen showing a question with its answer hidden, must-review and skip-review controls, and a question navigator."
-  caption="The structured question becomes a practice screen, with review priorities beside it and the answer hidden until I check."
-  kind="screenshot" %}
+<figure>
+  <img src="/assets/images/posts/az104-mock-test-site.jpg" alt="AZ-104 mock-test screen showing a question with its answer hidden, must-review and skip-review controls, and a question navigator." loading="lazy">
+  <figcaption>The structured question becomes a practice screen, with review priorities beside it and the answer hidden until I check.</figcaption>
+</figure>
 
 When revisiting the redundancy question, I would answer first, then reveal the note to check my understanding. That completed the loop: the misconception became something I deliberately tested again.
 
