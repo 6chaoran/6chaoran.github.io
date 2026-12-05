@@ -1,0 +1,11 @@
+---
+import Site from '../layouts/Site.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/posts';
+const posts = (await getPosts()).filter(post => !post.archived);
+---
+<Site title="Writing" description="Articles on insurance, document AI, engineering, and applied AI.">
+  <header class="page-heading"><h1>Writing</h1></header>
+  <PostList posts={posts} />
+  <p class="browse-more" id="legacy-writing"><a href="/archive/">Earlier writing →</a></p>
+</Site>

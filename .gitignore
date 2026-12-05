@@ -69,3 +69,7 @@ build-iPhoneSimulator/
 /.jekyll-metadata
 /.sass-cache/
 /docs
+# Astro
+/node_modules/
+/.astro/
+/dist/

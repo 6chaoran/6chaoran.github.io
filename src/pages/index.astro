@@ -1,0 +1,20 @@
+---
+import Site from '../layouts/Site.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/posts';
+const posts = (await getPosts()).filter(post => post.featured && !post.archived);
+---
+<Site>
+  <section class="intro" aria-labelledby="welcome">
+    <h1 id="welcome">Hi, I’m Chaoran.</h1>
+    <p>I write about building AI for insurance and other real-world workflows, from reading messy documents to getting a prototype into production.</p>
+    <nav class="intro-links" aria-label="Profiles">
+      <a href="https://github.com/6chaoran">GitHub</a>
+      <a href="https://www.linkedin.com/in/liuchaoran">LinkedIn</a>
+    </nav>
+  </section>
+  <section aria-label="Selected writing">
+    <PostList posts={posts} />
+    <p class="browse-more"><a href="/writing/">All writing →</a></p>
+  </section>
+</Site>

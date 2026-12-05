@@ -146,7 +146,61 @@ The normalized `value` is useful for comparison and downstream processing, while
 
 ![The anatomy of a critical field: normalized value, raw source value, status, and supporting evidence](/assets/images/posts/critical-field-anatomy.svg)
 
-{% capture worked_example %}
+
+
+There is an important distinction between **data validation** and **business rules**. For example, a schema should verify that age is numeric; it should not necessarily reject an age outside the product’s usual eligibility range. Eligibility is a downstream underwriting rule, and preserving the extracted source value is essential for auditability.
+
+## Evaluation becomes field-specific
+
+Once the output is structured, each field can be assessed with a metric appropriate to its meaning:
+
+1. **Exact or normalized match** for categorical values, dates, counts, and identifiers.
+2. **Numeric comparison with tolerances** for values such as height, weight, BMI, and income.
+3. **Lexical similarity** for short text fields such as occupation, after applying suitable normalization.
+4. **Semantic comparison** for longer descriptions such as medical history.
+5. **Rubric-based LLM assessment** for complex lists, timelines, or tables where deterministic comparison is impractical.
+
+This also makes diagnostic analysis possible. Instead of concluding that “the summary is weak,” we can identify that the system performs well on demographic fields but misses historical conditions, confuses current and former smoking status, or extracts the right fact without adequate evidence.
+
+The field-level scores can be aggregated into an overall benchmark, but a simple average can be misleading. Missing a material medical condition is not equivalent to formatting an occupation differently. Weighting and pass/fail thresholds should therefore reflect business impact, and critical errors should remain visible rather than being hidden inside a high average score.
+
+## Structured output improves the user experience too
+
+Structured extraction is not only easier to evaluate; it is also more flexible to present.
+
+The same output can be rendered as an HTML review screen with sections, filters, warning badges, missing-information indicators, and links to source pages. A user can scan the critical fields, expand details when needed, and verify each item against the original document.
+
+It can also support downstream workflows: pre-populating an underwriting system, routing cases for specialist review, detecting inconsistencies, or applying deterministic business rules. A narrative paragraph is much harder to reuse reliably.
+
+This does not mean narrative generation has no role. A short synthesis can still help explain chronology, relationships, or the significance of several facts taken together. The difference is that the narrative becomes a **presentation layer built on top of grounded, structured evidence**, rather than the system’s only output.
+
+A useful design pattern is:
+
+1. extract critical fields into a defined schema;
+2. attach evidence and uncertainty to every critical field;
+3. run validation and business rules over the structured result;
+4. render the information for the user’s workflow; and
+5. generate a concise narrative only where synthesis adds value.
+
+![A grounded workflow from source documents through critical-field extraction, validation, review, and optional narrative synthesis](/assets/images/posts/critical-fields-workflow.svg)
+
+Each layer can then be evaluated separately.
+
+## When a true summary is still appropriate
+
+Some tasks are genuinely exploratory. A claims handler opening a long correspondence history may want a quick orientation before knowing which questions to ask. A policy specialist may want the broad themes of a complex wording. In these cases, an open-ended summary can be useful.
+
+Even then, the task should be constrained by its purpose. We can define required sections, intended audience, maximum length, treatment of uncertainty, citation requirements, and an evaluation rubric based on factuality, coverage, relevance, and usability. User studies can then measure whether the output actually reduces review time or improves decision quality.
+
+The lesson is not that summaries are always wrong. It is that **“summary” is often a placeholder for a need that has not yet been specified.**
+
+## Closing thoughts
+
+When summary evaluation feels impossibly subjective, the first response should not be to search for a more sophisticated metric. It should be to revisit the task with domain users.
+
+What decision are they making? Which critical fields influence it? Which omissions would be material? What evidence do they need in order to trust the result?
+
+In many insurance workflows, those questions lead naturally to structured extraction, evidence retrieval, and targeted synthesis. This approach may look less magical than asking an LLM for a one-click summary, but it produces something more valuable: an output that is measurable, auditable, reusable, and aligned with the work users actually need to do.
 
 ## Worked example: From document to underwriting review
 
@@ -351,7 +405,7 @@ The same structured output can be rendered as a compact review interface, with t
 
 <iframe
   id="underwriting-review-example"
-  src="{{ '/assets/underwriting-review-example.html' | relative_url }}"
+  src="/assets/underwriting-review-example.html"
   title="Rendered underwriting review example"
   loading="lazy"
   scrolling="no"
@@ -373,61 +427,3 @@ The same structured output can be rendered as a compact review interface, with t
     });
   }());
 </script>
-
-{% endcapture %}
-
-There is an important distinction between **data validation** and **business rules**. For example, a schema should verify that age is numeric; it should not necessarily reject an age outside the product’s usual eligibility range. Eligibility is a downstream underwriting rule, and preserving the extracted source value is essential for auditability.
-
-## Evaluation becomes field-specific
-
-Once the output is structured, each field can be assessed with a metric appropriate to its meaning:
-
-1. **Exact or normalized match** for categorical values, dates, counts, and identifiers.
-2. **Numeric comparison with tolerances** for values such as height, weight, BMI, and income.
-3. **Lexical similarity** for short text fields such as occupation, after applying suitable normalization.
-4. **Semantic comparison** for longer descriptions such as medical history.
-5. **Rubric-based LLM assessment** for complex lists, timelines, or tables where deterministic comparison is impractical.
-
-This also makes diagnostic analysis possible. Instead of concluding that “the summary is weak,” we can identify that the system performs well on demographic fields but misses historical conditions, confuses current and former smoking status, or extracts the right fact without adequate evidence.
-
-The field-level scores can be aggregated into an overall benchmark, but a simple average can be misleading. Missing a material medical condition is not equivalent to formatting an occupation differently. Weighting and pass/fail thresholds should therefore reflect business impact, and critical errors should remain visible rather than being hidden inside a high average score.
-
-## Structured output improves the user experience too
-
-Structured extraction is not only easier to evaluate; it is also more flexible to present.
-
-The same output can be rendered as an HTML review screen with sections, filters, warning badges, missing-information indicators, and links to source pages. A user can scan the critical fields, expand details when needed, and verify each item against the original document.
-
-It can also support downstream workflows: pre-populating an underwriting system, routing cases for specialist review, detecting inconsistencies, or applying deterministic business rules. A narrative paragraph is much harder to reuse reliably.
-
-This does not mean narrative generation has no role. A short synthesis can still help explain chronology, relationships, or the significance of several facts taken together. The difference is that the narrative becomes a **presentation layer built on top of grounded, structured evidence**, rather than the system’s only output.
-
-A useful design pattern is:
-
-1. extract critical fields into a defined schema;
-2. attach evidence and uncertainty to every critical field;
-3. run validation and business rules over the structured result;
-4. render the information for the user’s workflow; and
-5. generate a concise narrative only where synthesis adds value.
-
-![A grounded workflow from source documents through critical-field extraction, validation, review, and optional narrative synthesis](/assets/images/posts/critical-fields-workflow.svg)
-
-Each layer can then be evaluated separately.
-
-## When a true summary is still appropriate
-
-Some tasks are genuinely exploratory. A claims handler opening a long correspondence history may want a quick orientation before knowing which questions to ask. A policy specialist may want the broad themes of a complex wording. In these cases, an open-ended summary can be useful.
-
-Even then, the task should be constrained by its purpose. We can define required sections, intended audience, maximum length, treatment of uncertainty, citation requirements, and an evaluation rubric based on factuality, coverage, relevance, and usability. User studies can then measure whether the output actually reduces review time or improves decision quality.
-
-The lesson is not that summaries are always wrong. It is that **“summary” is often a placeholder for a need that has not yet been specified.**
-
-## Closing thoughts
-
-When summary evaluation feels impossibly subjective, the first response should not be to search for a more sophisticated metric. It should be to revisit the task with domain users.
-
-What decision are they making? Which critical fields influence it? Which omissions would be material? What evidence do they need in order to trust the result?
-
-In many insurance workflows, those questions lead naturally to structured extraction, evidence retrieval, and targeted synthesis. This approach may look less magical than asking an LLM for a one-click summary, but it produces something more valuable: an output that is measurable, auditable, reusable, and aligned with the work users actually need to do.
-
-{{ worked_example }}

@@ -1,0 +1,128 @@
+---
+import { parse } from 'yaml';
+import config from '../../_config.yml?raw';
+import Site from '../layouts/Site.astro';
+
+const { application_id, search_only_api_key, index_name } = parse(config).algolia;
+---
+<Site title="Search" description="Search current and archived articles.">
+  <header class="page-heading"><h1>Search</h1></header>
+  <form class="search-box" role="search" data-app={application_id} data-key={search_only_api_key} data-index={index_name}>
+    <label for="query">Search articles</label>
+    <input id="query" name="q" type="search" autocomplete="off" placeholder="Claims, OCR, R packages…" />
+    <p class="meta" id="result-status" role="status"></p>
+  </form>
+  <div class="feed" id="results"></div>
+  <noscript><p>Browse <a href="/writing/">current writing</a> or the <a href="/archive/">archive</a>.</p></noscript>
+
+  <script>
+    type Entry = { url: string; title: string; description: string; text: string };
+    const form = document.querySelector<HTMLFormElement>('.search-box')!;
+    const query = document.querySelector<HTMLInputElement>('#query')!;
+    const status = document.querySelector<HTMLElement>('#result-status')!;
+    const results = document.querySelector<HTMLElement>('#results')!;
+    const url = new URL(location.href);
+    query.value = url.searchParams.get('q') ?? '';
+    let index: Promise<Entry[]> | undefined;
+    let active: AbortController | undefined;
+    let timer: ReturnType<typeof setTimeout>;
+
+    function loadIndex() {
+      index ??= fetch('/search-index.json')
+        .then(response => {
+          if (!response.ok) throw new Error('Search index unavailable');
+          return response.json() as Promise<Entry[]>;
+        })
+        .catch(error => { index = undefined; throw error; });
+      return index;
+    }
+
+    function show(hits: Entry[]) {
+      results.replaceChildren();
+      status.textContent = hits.length === 0 ? 'No matching articles.' :
+        hits.length === 1 ? '1 matching article.' : hits.length + ' matching articles.';
+      for (const hit of hits) {
+        const article = document.createElement('article');
+        article.className = 'entry search-result';
+        const heading = document.createElement('h2');
+        const link = document.createElement('a');
+        link.href = hit.url;
+        link.textContent = hit.title;
+        heading.append(link);
+        const excerpt = document.createElement('p');
+        excerpt.className = 'summary';
+        excerpt.textContent = hit.description;
+        article.append(heading, excerpt);
+        results.append(article);
+      }
+    }
+
+    async function search(term: string) {
+      active?.abort();
+      results.replaceChildren();
+      if (!term) {
+        status.textContent = '';
+        return;
+      }
+      const request = new AbortController();
+      active = request;
+      status.textContent = 'Searching…';
+      try {
+        const entries = await loadIndex();
+        if (request.signal.aborted) return;
+        const words = term.toLowerCase().split(/\s+/);
+        const local = entries.flatMap(entry => {
+          const title = entry.title.toLowerCase();
+          const summary = entry.description.toLowerCase();
+          const text = entry.text.toLowerCase();
+          const scores = words.map(word => title.includes(word) ? 5 : summary.includes(word) ? 3 : text.includes(word) ? 1 : 0);
+          return scores.includes(0) ? [] : [{ entry, score: scores.reduce((sum, score) => sum + score, 0) }];
+        }).sort((a, b) => b.score - a.score).map(hit => hit.entry);
+        show(local);
+
+        const { app, key, index: name } = form.dataset;
+        if (!app || !key || !name) return;
+        const remote = await fetch('https://' + app.toLowerCase() + '-dsn.algolia.net/1/indexes/' + encodeURIComponent(name) + '/query', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Algolia-Application-Id': app,
+            'X-Algolia-API-Key': key,
+          },
+          body: JSON.stringify({ query: term, hitsPerPage: 30, attributesToRetrieve: ['url'] }),
+          signal: request.signal,
+        });
+        if (!remote.ok || request.signal.aborted) return;
+        const { hits } = await remote.json() as { hits: { url: string }[] };
+        if (request.signal.aborted) return;
+        const known = new Map(entries.map(entry => [entry.url, entry]));
+        const combined = new Map(local.map(entry => [entry.url, entry]));
+        for (const hit of hits) {
+          const entry = known.get(hit.url);
+          if (entry) combined.set(entry.url, entry);
+        }
+        if (combined.size !== local.length) show([...combined.values()]);
+      } catch {
+        if (!request.signal.aborted && status.textContent === 'Searching…') {
+          status.textContent = 'Search is unavailable. Try again or browse the archive.';
+        }
+      }
+    }
+
+    query.addEventListener('input', () => {
+      active?.abort();
+      clearTimeout(timer);
+      timer = setTimeout(() => { void search(query.value.trim()); }, 220);
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      clearTimeout(timer);
+      const term = query.value.trim();
+      if (term) url.searchParams.set('q', term);
+      else url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+      void search(term);
+    });
+    if (query.value.trim()) void search(query.value.trim());
+  </script>
+</Site>

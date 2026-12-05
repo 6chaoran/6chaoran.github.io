@@ -1,0 +1,47 @@
+---
+import { render } from 'astro:content';
+import Site from '../../layouts/Site.astro';
+import { getPosts } from '../../lib/posts';
+import type { Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const titles = new Map(posts.map(post => [post.url, post.title]));
+  return posts.map(post => ({
+    params: { slug: post.slug },
+    props: {
+      post,
+      related: post.recommended.flatMap(url => titles.has(url) ? [{ url, title: titles.get(url)! }] : []),
+    },
+  }));
+}
+const { post, related }: { post: Post; related: { url: string; title: string }[] } = Astro.props;
+const rendered = post.entry ? await render(post.entry) : undefined;
+const Content = rendered?.Content;
+const headings = rendered?.headings.filter(heading => heading.depth === 2 || heading.depth === 3) ?? [];
+---
+<Site title={post.title} description={post.description} article image={post.image} date={post.date}>
+  <article>
+    <header class="article-head">
+      <h1 id="page-title">{post.title}</h1>
+      <p class="meta"><time datetime={post.day}>{post.dateLabel}</time> · {post.readTime} min read · Chaoran Liu</p>
+    </header>
+    {post.toc && headings.length > 0 && (
+      <details class="toc">
+        <summary>On this page</summary>
+        <ol>
+          {headings.map(heading => (
+            <li class:list={[{ 'toc-subheading': heading.depth === 3 }]}>
+              <a href={'#' + heading.slug}>{heading.text}</a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    )}
+    {Content ? <div class="prose"><Content /></div> : <div class="legacy-post" set:html={post.html} />}
+    <nav class="article-end" aria-label="Article links">
+      <a href={post.archived ? '/archive/' : '/writing/'}>← {post.archived ? 'Archive' : 'Writing'}</a>
+    </nav>
+    {related.length > 0 && <aside class="related"><h2>Further reading</h2><ul>{related.map(item => <li><a href={item.url}>{item.title}</a></li>)}</ul></aside>}
+  </article>
+</Site>

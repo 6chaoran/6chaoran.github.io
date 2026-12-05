@@ -23,7 +23,7 @@ In order to write your R pacagkes, you need pacakges of `devtools` and `roxygen2
 * devtools: for development actions, such as document, install, build and test
 * roxygen2: for R package documentation
 
-```{r}
+```r
 # install the pre-requisite
 install.packages(c('devtools','roxygen2'))
 ```
