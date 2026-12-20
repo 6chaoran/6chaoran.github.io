@@ -7,7 +7,7 @@ const { posts }: { posts: Post[] } = Astro.props;
     <article class="entry">
       <h2><a href={post.url}>{post.title}</a></h2>
       {post.description && <p class="summary">{post.description}</p>}
-      <p class="meta"><time datetime={post.day}>{post.dateLabel}</time> · <span class="format">{post.format}</span></p>
+      <p class="meta"><time datetime={post.day}>{post.dateLabel}</time></p>
     </article>
   ))}
 </div>

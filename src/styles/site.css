@@ -65,17 +65,32 @@ a:hover { text-decoration-thickness: 2px; }
 .nav a:hover, .nav a[aria-current] { text-decoration: underline; }
 .nav-items a { color: var(--secondary); font-size: .9rem; }
 .theme-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
   min-height: 44px;
-  padding: .3rem .35rem;
+  padding: 0;
   background: transparent;
   color: var(--secondary);
   border: 0;
   border-radius: 4px;
-  font: inherit;
-  font-size: .8125rem;
   cursor: pointer;
 }
-.theme-button:hover { color: var(--ink); text-decoration: underline; }
+.theme-button:hover { color: var(--ink); background: var(--quiet); }
+.theme-button svg {
+  display: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.theme-button[data-theme-target="light"] .theme-icon--sun,
+.theme-button[data-theme-target="dark"] .theme-icon--moon {
+  display: block;
+}
 .column { width: min(calc(100% - var(--inset) * 2), var(--reading)); margin-inline: auto; }
 .skip { position: absolute; z-index: 2; top: .4rem; left: .4rem; padding: .5rem; background: var(--paper); transform: translateY(-150%); }
 .skip:focus { transform: none; }
@@ -141,7 +156,6 @@ a:hover { text-decoration-thickness: 2px; }
 .page-heading { padding-block: clamp(1.9rem, 4.8vw, 3.5rem) 1.45rem; }
 .page-heading h1 { font-size: clamp(1.95rem, 4vw, 2.65rem); }
 .page-heading p { margin-top: .65rem; color: var(--secondary); }
-.format { text-transform: capitalize; }
 .browse-more { margin-top: 1.5rem; }
 .archive-year + .archive-year { margin-top: 1.45rem; }
 .archive-year h2, .related h2 { font-size: 1.25rem; }

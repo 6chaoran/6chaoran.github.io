@@ -75,7 +75,15 @@ const navigation = [
       <nav class="nav" aria-label="Main navigation">
         <div class="nav-brand">
           <a class="brand" href="/">Applied AI Notes</a>
-          <button class="theme-button" type="button" hidden>Dark mode</button>
+          <button class="theme-button" type="button" hidden>
+            <svg class="theme-icon--sun" aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg class="theme-icon--moon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
         </div>
         <div class="nav-items">
           {navigation.map(({href, name}) => (
@@ -90,7 +98,11 @@ const navigation = [
       const toggle = document.querySelector<HTMLButtonElement>('.theme-button')!;
       const system = matchMedia('(prefers-color-scheme: dark)');
       const activeTheme = () => document.documentElement.dataset.theme || (system.matches ? 'dark' : 'light');
-      const sync = () => { toggle.textContent = activeTheme() === 'dark' ? 'Light mode' : 'Dark mode'; };
+      const sync = () => {
+        const targetTheme = activeTheme() === 'dark' ? 'light' : 'dark';
+        toggle.dataset.themeTarget = targetTheme;
+        toggle.setAttribute('aria-label', 'Switch to ' + targetTheme + ' mode');
+      };
       toggle.addEventListener('click', () => {
         const theme = activeTheme() === 'dark' ? 'light' : 'dark';
         document.documentElement.dataset.theme = theme;
