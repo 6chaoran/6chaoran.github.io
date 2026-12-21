@@ -122,13 +122,20 @@ a:hover { text-decoration-thickness: 2px; }
 .toc { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--quiet); margin-bottom: 1.65rem; padding-inline: .95rem; }
 .toc summary { min-height: 44px; padding: .58rem 0; font-weight: 650; cursor: pointer; }
 .toc ol { margin: .15rem 0 .8rem; padding-left: 1.3rem; }
-.toc a { display: inline-flex; align-items: center; min-height: 37px; }
+.toc a { display: inline-flex; align-items: center; min-height: 37px; text-decoration: none; }
 .prose { font-size: clamp(1.025rem, 1.75vw, 1.135rem); line-height: 1.68; }
 .prose p, .prose ol, .prose ul { margin-block: 0 1.15em; }
 .prose ol, .prose ul { padding-left: 1.55em; }
 .prose li + li { margin-top: .45em; }
 .prose h2 { font-size: clamp(1.4rem, 2.75vw, 1.8rem); margin: 1.55em 0 .52em; scroll-margin-block-start: 1rem; }
 .prose img { display: block; width: 100%; height: auto; margin: 1.45em 0; border-radius: 5px; background: #f8fafc; }
+@media (max-width: 48rem) {
+  .prose img.full-bleed {
+    width: calc(100% + 2 * var(--inset));
+    margin-inline: calc(-1 * var(--inset));
+    border-radius: 0;
+  }
+}
 .article-end {
   display: flex;
   justify-content: space-between;
